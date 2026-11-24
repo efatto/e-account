@@ -46,9 +46,7 @@ class AccountMoveLine(models.Model):
             where_clause = "AND " + where_clause
             where_clause = where_clause.replace("account_move_line", "l1")
             query += where_clause
-        query += (
-            " GROUP BY l1.id, l1.currency_id, l1.company_currency_id"
-        )
+        query += " GROUP BY l1.id, l1.currency_id, l1.company_currency_id"
         self._cr.execute(query, where_params)
         result = self._cr.fetchall()
         for line_id, balance, balance_currency in result:
