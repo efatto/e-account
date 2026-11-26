@@ -14,6 +14,7 @@ class TestSaleOrderRevisionPreserve(BaseCommon):
         cls.sale_order_model = cls.env["sale.order"]
         cls.partner_id = cls.env.ref("base.res_partner_2").id
         cls.product_id1 = cls.env.ref("product.product_product_1").id
+        cls.product_id2 = cls.env.ref("product.product_product_2").id
 
     def _create_sale_order(self):
         # Creating a sale order
@@ -85,3 +86,38 @@ class TestSaleOrderRevisionPreserve(BaseCommon):
         sale_order_3 = sale_order_2.copy()
         # Check the 'Order Reference' of the copied Sale Order
         self.assertEqual(sale_order_3.name, sale_order_3.unrevisioned_name)
+
+    def test_copy_multi_line_order(self):
+        """Copying an order with more than one line must return all lines"""
+        sale_order = self.sale_order_model.create(
+            {
+                "partner_id": self.partner_id,
+                "order_line": [
+                    (0, 0, {"product_id": self.product_id1, "product_uom_qty": 1.0}),
+                    (0, 0, {"product_id": self.product_id2, "product_uom_qty": 2.0}),
+                ],
+            }
+        )
+        sale_order_copy = sale_order.copy()
+        self.assertEqual(len(sale_order_copy.order_line), 2)
+        self.assertEqual(
+            sale_order_copy.order_line.product_id, sale_order.order_line.product_id
+        )
+
+    def test_order_revision_preserves_purchase_price(self):
+        """Revision keeps the cost of every line"""
+        sale_order = self.sale_order_model.create(
+            {
+                "partner_id": self.partner_id,
+                "order_line": [
+                    (0, 0, {"product_id": self.product_id1, "product_uom_qty": 1.0}),
+                    (0, 0, {"product_id": self.product_id2, "product_uom_qty": 2.0}),
+                ],
+            }
+        )
+        sale_order.order_line.write({"purchase_price": 7.0})
+        sale_order.action_cancel()
+        sale_order.create_revision()
+        old_revision = sale_order.old_revision_ids
+        self.assertEqual(len(old_revision.order_line), 2)
+        self.assertEqual(set(old_revision.order_line.mapped("purchase_price")), {7.0})

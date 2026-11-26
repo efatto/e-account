@@ -1,16 +1,24 @@
-from odoo import api, models
+from odoo import models
 
 
 class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
-    @api.returns(None, lambda value: value[0])
     def copy_data(self, default=None):
+        """Preserve the line cost when explicitly requested.
+
+        ``copy_data`` is called on a recordset of lines and must return the
+        list of values, one dict per line.
+        """
         default = dict(default or {})
-        purchase_price = self.sudo().purchase_price
-        if purchase_price and self.env.context.get("preserve_purchase_price"):
-            default["purchase_price"] = purchase_price
-        return super().copy_data(default=default)
+        vals_list = super().copy_data(default=default)
+        if not self.env.context.get("preserve_purchase_price"):
+            return vals_list
+        for line, vals in zip(self, vals_list, strict=False):
+            purchase_price = line.sudo().purchase_price
+            if purchase_price:
+                vals["purchase_price"] = purchase_price
+        return vals_list
 
 
 class SaleOrder(models.Model):
