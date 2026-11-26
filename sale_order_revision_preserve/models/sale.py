@@ -66,5 +66,4 @@ class SaleOrder(models.Model):
         return new_revision
 
     def create_revision(self):
-        super().create_revision()
-        return True
+        return super().create_revision()
