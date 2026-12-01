@@ -104,6 +104,17 @@ class TestSaleOrderRevisionPreserve(BaseCommon):
             sale_order_copy.order_line.product_id, sale_order.order_line.product_id
         )
 
+    def test_create_revision_returns_action(self):
+        """The create revision button opens the new revisions action"""
+        sale_order = self._create_sale_order()
+        sale_order.action_cancel()
+        action = sale_order.create_revision()
+        new_revision = sale_order.old_revision_ids
+        self.assertEqual(len(new_revision), 1)
+        self.assertEqual(action["type"], "ir.actions.act_window")
+        self.assertEqual(action["res_model"], "sale.order")
+        self.assertEqual(action["domain"], f"[('id', 'in', {new_revision.ids})]")
+
     def test_order_revision_preserves_purchase_price(self):
         """Revision keeps the cost of every line"""
         sale_order = self.sale_order_model.create(
