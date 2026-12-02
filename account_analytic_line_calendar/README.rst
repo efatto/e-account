@@ -22,7 +22,11 @@ Add calendar view to analytic line
 
 |badge1| |badge2| |badge3|
 
-This module add a calendar view to timesheets.
+This module adds a calendar view to timesheets.
+
+The timesheet description is used as the calendar event title, so it is
+readable directly in the calendar, and it is also visible in the event
+popover.
 
 **Table of contents**
 

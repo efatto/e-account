@@ -14,10 +14,12 @@
                 string="Timesheets"
                 mode="week"
                 color="employee_id"
+                create_name_field="name"
                 hide_time="false"
             >
                 <field name="employee_id" avatar_field="image_128" filters="1" />
                 <field name="date_time" />
+                <field name="name" />
                 <field name="project_id" />
                 <field name="task_id" />
             </calendar>
