@@ -23,9 +23,9 @@ class AccountMove(models.Model):
                 if "HS CODE" in line.name:
                     line.name = re.compile("\nHS CODE.*").sub("", line.name)
                 line.name += intrastat_text
-            if "HS Codes:" in move.narration:
-                move.narration = re.compile("\nHS Codes:.*").sub("", move.narration)
-                move.narration = re.compile("\n[0-9]{4,12}: .*€").sub(
+            # the insertion replaces the whole narration: the block runs to the end
+            if "HS Codes:" in (move.narration or ""):
+                move.narration = re.compile("\nHS Codes:.*", re.DOTALL).sub(
                     "", move.narration
                 )
             move.narration = get_intrastat_info._get_narration(
@@ -42,8 +42,8 @@ class AccountMove(models.Model):
                 and "HS CODE" in x.name
             ):
                 line.name = re.compile("\nHS CODE.*").sub("", line.name)
-            if "HS Codes:" in move.narration:
-                move.narration = re.compile("\nHS Codes:.*").sub("", move.narration)
-                move.narration = re.compile("\n[0-9]{4,12}: .*€").sub(
+            # the insertion replaces the whole narration: the block runs to the end
+            if "HS Codes:" in (move.narration or ""):
+                move.narration = re.compile("\nHS Codes:.*", re.DOTALL).sub(
                     "", move.narration
                 )

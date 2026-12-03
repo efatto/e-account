@@ -3,7 +3,7 @@
 {
     "name": "Account invoice Intrastat info",
     "summary": "Add Intrastat info to invoice narration",
-    "version": "14.0.1.0.1",
+    "version": "14.0.1.1.0",
     "category": "Accounting",
     "website": "https://github.com/efatto/e-account",
     "author": "Sergio Corato",
