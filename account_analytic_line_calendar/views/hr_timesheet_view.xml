@@ -9,6 +9,7 @@
         <field name="model">account.analytic.line</field>
         <field name="arch" type="xml">
             <calendar
+                js_class="account_analytic_line_calendar"
                 date_start="date_time"
                 date_delay="unit_amount"
                 string="Timesheets"

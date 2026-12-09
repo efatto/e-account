@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="account_analytic_line_calendar.CalendarCommonRenderer.event">
+        <div class="o_event_title">
+            <t t-if="!isTimeHidden">
+                <span class="d-none d-lg-inline fc-time" t-esc="startTime" />
+                <span class="d-none d-lg-inline"> - </span>
+            </t>
+            <t t-out="title" />
+        </div>
+    </t>
+</templates>
