@@ -373,6 +373,9 @@ ul.auto-toc {
 <p>This module prevents changing the unit of measure category of a product
 that is already used in purchase documents (purchase order lines and
 vendor bills or vendor refunds).</p>
+<p>The module depends on <tt class="docutils literal">sale_product_uom_lock</tt> and extends its product
+check, so installing it also protects sale documents (sale orders and
+customer invoices) with the same check.</p>
 <p>Odoo checks the unit of measure of a bill line against the product
 category only when the line is written, so a change of the product unit
 of measure leaves the existing lines incompatible with the product and
