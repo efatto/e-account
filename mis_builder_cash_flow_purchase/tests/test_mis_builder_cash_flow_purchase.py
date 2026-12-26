@@ -109,6 +109,26 @@ class TestMisBuilderCashflowPurchase(BaseCommon):
                 sum(line.mapped("cashflow_line_ids.balance")),
                 -line.price_total,
             )
+        # manual forecast line keeps its balance
+        manual_line = self.env["mis.cash_flow.forecast_line"].create(
+            {
+                "date": fields.Date.today(),
+                "name": "Manual forecast line",
+                "company_id": self.company.id,
+                "account_id": self.account_liquidity.id,
+                "partner_id": self.vendor.id,
+                "balance": 123.45,
+            }
+        )
+        self.assertEqual(manual_line.balance, 123.45)
+        self.assertEqual(manual_line.purchase_balance_forecast, 123.45)
+        # linked forecast line balance follows the forecast
+        cashflow_line = po_lines.cashflow_line_ids
+        cashflow_line.write({"purchase_balance_currency": 130.0})
+        self.assertAlmostEqual(
+            cashflow_line.balance, cashflow_line.purchase_balance_forecast
+        )
+        self.assertAlmostEqual(cashflow_line.balance, -130.0)
 
     def test_02_purchase_payment_term_2rate_cashflow(self):
         purchase_form = Form(self.env["purchase.order"])
