@@ -12,6 +12,7 @@
     ],
     "data": [
         "report/mis_cash_flow_views.xml",
+        "views/cash_flow_line_views.xml",
     ],
     "installable": True,
 }

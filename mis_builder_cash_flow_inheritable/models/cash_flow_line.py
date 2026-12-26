@@ -11,6 +11,15 @@ class CashFlowForecastLine(models.Model):
     res_model_id = fields.Many2one(comodel_name="ir.model", index=True)
     res_model = fields.Char(related="res_model_id.model", store=True)
     currency_id = fields.Many2one(comodel_name="res.currency")
+    # Computed readonly fields are not protected on create, so the explicit
+    # balance in the create vals does not skip _compute_balance.
+    balance = fields.Float(
+        compute="_compute_balance",
+        store=True,
+    )
+
+    def _compute_balance(self):
+        """Keep the balance unchanged unless a dependent module computes it."""
 
 
 class CashFlowMixin(models.AbstractModel):
