@@ -48,7 +48,14 @@ class CashFlowForecastLine(models.Model):
                     line.sale_line_id.order_id.company_id,
                     line.date,
                 ) * (1 - line.sale_invoiced_percent)
-                line.balance = line.sale_balance_forecast
             else:
                 line.sale_invoiced_percent = 0
                 line.sale_balance_forecast = line.balance
+
+    @api.depends("sale_balance_forecast", "sale_line_id")
+    def _compute_balance(self):
+        res = super()._compute_balance()
+        for line in self:
+            if line.sale_line_id:
+                line.balance = line.sale_balance_forecast
+        return res
