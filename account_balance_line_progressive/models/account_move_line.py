@@ -14,12 +14,12 @@ class AccountMoveLine(models.Model):
 
         sql = """SELECT l1.id AS line_id,
             COALESCE(SUM(l2.debit-l2.credit), 0) AS balance,
-            CASE WHEN l1.currency_id <> l1.company_currency_id
+            SUM(CASE WHEN l1.currency_id <> l1.company_currency_id
                     AND l2.currency_id <> l2.company_currency_id
                     AND l1.currency_id = l2.currency_id
-                THEN COALESCE(SUM(l2.amount_currency), 0)
+                THEN l2.amount_currency
                 ELSE 0
-                END
+                END)
                 AS balance_currency
             FROM account_move_line l1
             LEFT JOIN account_account a
@@ -35,7 +35,7 @@ class AccountMoveLine(models.Model):
                )
             AND (
                  l2.date < l1.date
-                 OR (l2.date = l1.date AND l1.debit >=0)
+                 OR (l2.date = l1.date AND l1.debit >= 0)
                  OR (l2.date = l1.date AND l2.id <= l1.id)
             )
             JOIN account_move m1 on (m1.id = l2.move_id AND m1.state <> 'draft')
@@ -46,10 +46,7 @@ class AccountMoveLine(models.Model):
             where_clause = where_clause.replace("account_move_line", "l1")
             sql += where_clause
 
-        sql += (
-            " GROUP BY l1.id, l1.currency_id, l1.company_currency_id,"
-            " l2.currency_id, l2.company_currency_id"
-        )
+        sql += " GROUP BY l1.id, l1.currency_id, l1.company_currency_id"
 
         self.env.cr.execute(sql, where_clause_params)
         result = self.env.cr.fetchall()
