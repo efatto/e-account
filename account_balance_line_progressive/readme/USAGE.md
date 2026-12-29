@@ -3,7 +3,8 @@
 2.  Or open an account or a partner, and click on Action \> Journal
     items.
 3.  You will see a column named "Progressive Balance" with the balance
-    of the line.
+    of the line. All the lines of the same date show the end-of-day
+    progressive balance.
 4.  If multi-currency is enabled, you will see a column named
     "Progressive Balance Currency" with the currency balance of the
     line.

@@ -34,9 +34,7 @@ class AccountMoveLine(models.Model):
                     )
                )
             AND (
-                 l2.date < l1.date
-                 OR (l2.date = l1.date AND l1.debit >= 0)
-                 OR (l2.date = l1.date AND l2.id <= l1.id)
+                 l2.date <= l1.date
             )
             JOIN account_move m1 on (m1.id = l2.move_id AND m1.state <> 'draft')
             WHERE l1.id IN %s """
