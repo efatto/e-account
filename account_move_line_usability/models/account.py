@@ -12,5 +12,5 @@ class AccountMoveLine(models.Model):
             else:
                 self.account_id = self.partner_id.property_account_payable_id
 
-    date_from = fields.Date(compute=lambda *a, **k: {})
-    date_to = fields.Date(compute=lambda *a, **k: {})
+    date_from = fields.Date(string="Date from", store=False)
+    date_to = fields.Date(string="Date to", store=False)
