@@ -31,7 +31,7 @@ class MisCashFlow(models.Model):
                     fl.partner_id as partner_id,
                     fl.company_id as company_id,
                     fl.name as name,
-                    'posted' as state,
+                    'posted' as parent_state,
                     fl.date as date,
                     fl.res_model_id as res_model_id,
                     fl.res_id as res_id,

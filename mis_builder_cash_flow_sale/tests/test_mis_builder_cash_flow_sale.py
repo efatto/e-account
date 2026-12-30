@@ -72,11 +72,18 @@ class TestMisBuilderCashflowSale(BaseCommon):
                 "fixed_journal_id": cls.journal_c1.id,
             }
         )
+        cls.variable_payment_mode = cls.payment_mode_model.create(
+            {
+                "name": "Customers Variable Payment",
+                "bank_account_link": "variable",
+                "payment_method_id": cls.manual_in.id,
+                "company_id": cls.company.id,
+                "variable_journal_ids": [(6, 0, [cls.journal_c1.id])],
+            }
+        )
 
     def test_01_sale_no_payment_term_cashflow(self):
-        sale_form = Form(
-            self.env["sale.order"].with_context(test_mis_builder_cash_flow_sale=True)
-        )
+        sale_form = Form(self.env["sale.order"])
         sale_form.partner_id = self.customer
         sale_form.payment_mode_id = self.customer_payment_mode
         with sale_form.order_line.new() as order_line_form:
@@ -137,9 +144,7 @@ class TestMisBuilderCashflowSale(BaseCommon):
         self.assertAlmostEqual(cashflow_line.balance, 130.0)
 
     def test_02_sale_payment_term_2rate_cashflow(self):
-        sale_form = Form(
-            self.env["sale.order"].with_context(test_mis_builder_cash_flow_sale=True)
-        )
+        sale_form = Form(self.env["sale.order"])
         sale_form.partner_id = self.customer
         sale_form.payment_term_id = self.payment_term_2rate
         sale_form.payment_mode_id = self.customer_payment_mode
@@ -176,3 +181,23 @@ class TestMisBuilderCashflowSale(BaseCommon):
                 sum(line.mapped("cashflow_line_ids.balance")),
                 line.price_total,
             )
+
+    def test_03_sale_variable_payment_mode_cashflow(self):
+        # The context flag is unused after the fix; on the old code it enabled
+        # the removed constraint so this test caught the regression.
+        sale_form = Form(
+            self.env["sale.order"].with_context(test_mis_builder_cash_flow_sale=True)
+        )
+        sale_form.partner_id = self.customer
+        sale_form.payment_mode_id = self.variable_payment_mode
+        with sale_form.order_line.new() as order_line_form:
+            order_line_form.product_id = self.product
+            order_line_form.product_uom_qty = 5.0
+            order_line_form.price_unit = 13.0
+        sale_order = sale_form.save()
+        sale_order.action_confirm()
+        self.assertTrue(sale_order.order_line.cashflow_line_ids)
+        self.assertAlmostEqual(
+            sum(sale_order.order_line.mapped("cashflow_line_ids.balance")),
+            sale_order.order_line.price_total,
+        )
