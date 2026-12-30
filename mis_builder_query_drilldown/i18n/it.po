@@ -16,6 +16,14 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mis_builder_query_drilldown
+#. odoo-python
+#: code:addons/mis_builder_query_drilldown/models/mis_report.py:0
+#, python-format
+msgid "Column %s with move lines source must have from/to dates."
+msgstr ""
+"La colonna %s con origine movimenti contabili deve avere le date da/a."
+
+#. module: mis_builder_query_drilldown
 #: model:ir.model.fields,field_description:mis_builder_query_drilldown.field_mis_report_kpi__query_id
 msgid "Linked Query"
 msgstr "Query Collegata"
