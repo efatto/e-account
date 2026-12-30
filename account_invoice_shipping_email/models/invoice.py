@@ -27,7 +27,7 @@ class AccountMove(models.Model):
         template = partner.email_shipping_template_id.with_context(lang=lang)
         ctx = {
             "default_model": "account.move",
-            "default_res_id": self.id,
+            "default_res_ids": self.ids,
             "default_composition_mode": "comment",
             "default_use_template": bool(template),
             "default_template_id": template and template.id or False,
@@ -62,9 +62,9 @@ class AccountMove(models.Model):
         if (
             self._context.get("mark_shipping_email_as_sent")
             and self._context.get("default_model") == "account.move"
-            and self._context.get("default_res_id")
+            and self._context.get("default_res_ids")
         ):
             for _group_name, _group_func, group_data in groups:
-                group_data.set_default("has_button_access", False)
+                group_data["has_button_access"] = False
 
         return groups
