@@ -72,6 +72,15 @@ class TestMisBuilderCashflowPurchase(BaseCommon):
                 "fixed_journal_id": cls.journal_c1.id,
             }
         )
+        cls.variable_payment_mode = cls.payment_mode_model.create(
+            {
+                "name": "Suppliers Variable Payment",
+                "bank_account_link": "variable",
+                "payment_method_id": cls.manual_out.id,
+                "company_id": cls.company.id,
+                "variable_journal_ids": [(6, 0, [cls.journal_c1.id])],
+            }
+        )
 
     def test_01_purchase_no_payment_term_cashflow(self):
         purchase_form = Form(self.env["purchase.order"])
@@ -164,3 +173,19 @@ class TestMisBuilderCashflowPurchase(BaseCommon):
                 sum(line.mapped("cashflow_line_ids.balance")),
                 -line.price_total,
             )
+
+    def test_03_purchase_variable_payment_mode_cashflow(self):
+        purchase_form = Form(self.env["purchase.order"])
+        purchase_form.partner_id = self.vendor
+        purchase_form.payment_mode_id = self.variable_payment_mode
+        with purchase_form.order_line.new() as order_line_form:
+            order_line_form.product_id = self.product
+            order_line_form.product_qty = 5.0
+            order_line_form.price_unit = 13.0
+        purchase_order = purchase_form.save()
+        purchase_order.button_confirm()
+        self.assertTrue(purchase_order.order_line.cashflow_line_ids)
+        self.assertAlmostEqual(
+            sum(purchase_order.order_line.mapped("cashflow_line_ids.balance")),
+            -purchase_order.order_line.price_total,
+        )

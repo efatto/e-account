@@ -1,7 +1,6 @@
 # Copyright 2022-2023 Sergio Corato <https://github.com/sergiocorato>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
 from odoo.tools import float_is_zero, float_round
 
 
@@ -25,18 +24,6 @@ class PurchaseOrder(models.Model):
             ):
                 purchase_order.order_line._refresh_cashflow_line()
         return res
-
-    @api.constrains("payment_mode_id")
-    def _check_payment_mode(self):
-        for record in self:
-            if (
-                record.payment_mode_id
-                and record.payment_mode_id.bank_account_link != "fixed"
-            ):
-                raise ValidationError(
-                    _("Payment mode %s used in purchase orders must be of type fixed.")
-                    % record.payment_mode_id.name
-                )
 
 
 class PurchaseOrderLine(models.Model):

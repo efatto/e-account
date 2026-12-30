@@ -66,14 +66,6 @@ msgid "MIS Cash Flow Forecast Line"
 msgstr "Riga previsione flusso di cassa MIS"
 
 #. module: mis_builder_cash_flow_purchase
-#: code:addons/mis_builder_cash_flow_purchase/models/purchase.py:0
-#, python-format
-msgid "Payment mode %s used in purchase orders must be of type fixed."
-msgstr ""
-"Il modo di pagamento %s usato negli ordini di acquisto deve essere di tipo "
-"fisso."
-
-#. module: mis_builder_cash_flow_purchase
 #: model:ir.model.fields,field_description:mis_builder_cash_flow_purchase.field_mis_cash_flow_forecast_line__purchase_balance_currency
 msgid "Purchase Balance Currency"
 msgstr "Saldo acquisto in valuta"
